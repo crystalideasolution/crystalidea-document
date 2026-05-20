@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String?
+  passwordHash String
+  companyName  String?
+  companyAddr  String?
+  companyTax   String?
+  companyPhone String?
+  companyEmail String?
+  logoUrl      String?
+  createdAt    DateTime  @default(now())
+  invoices     Invoice[]
+}
+
+model Invoice {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  invoiceNumber   String
+  issueDate       String
+  dueDate         String?
+  currency        String   @default("THB")
+  fromName        String
+  fromAddress     String?
+  fromTaxId       String?
+  fromPhone       String?
+  fromEmail       String?
+  toName          String
+  toAddress       String?
+  toTaxId         String?
+  toPhone         String?
+  toEmail         String?
+  itemsJson       String
+  notes           String?
+  signatureDataUrl String?
+  taxRate         Float    @default(0)
+  discountRate    Float    @default(0)
+  subtotal        Float    @default(0)
+  taxAmount       Float    @default(0)
+  discountAmount  Float    @default(0)
+  total           Float    @default(0)
+  status          String   @default("draft")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
